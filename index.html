@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tiny Kingdom</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <section class="hero">
+        <p class="eyebrow">9. Tiny Kingdom</p>
+        <h1>Keep the kingdom alive through eight winters.</h1>
+        <p class="lede">
+          Farmers grow food. Soldiers guard the realm, but they need rations.
+          Reassign wisely before the cold arrives.
+        </p>
+      </section>
+
+      <section class="status-grid" aria-label="Kingdom status">
+        <article class="stat-card season-card">
+          <span class="label">Season</span>
+          <strong id="season">Spring</strong>
+          <small id="year">Year 1</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="label">Food</span>
+          <strong id="food">8</strong>
+          <small>stored grain</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="label">Farmers</span>
+          <strong id="farmers">4</strong>
+          <small>make food</small>
+        </article>
+
+        <article class="stat-card">
+          <span class="label">Soldiers</span>
+          <strong id="soldiers">1</strong>
+          <small>eat food</small>
+        </article>
+      </section>
+
+      <section class="kingdom-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">The realm</p>
+            <h2>Assign your people</h2>
+          </div>
+          <p id="action-note" class="action-note">1 reassignment available</p>
+        </div>
+
+        <div class="people-row">
+          <div class="people-group">
+            <span class="group-label">Farmers</span>
+            <div id="farmer-dots" class="dot-row" aria-hidden="true"></div>
+          </div>
+          <div class="people-group">
+            <span class="group-label">Soldiers</span>
+            <div id="soldier-dots" class="dot-row" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="train-button" class="secondary-button" type="button">
+            Train soldier
+          </button>
+          <button id="farm-button" class="secondary-button" type="button">
+            Return to farm
+          </button>
+          <button id="advance-button" class="primary-button" type="button">
+            Advance season
+          </button>
+        </div>
+      </section>
+
+      <section class="lower-grid">
+        <article class="forecast-card">
+          <div class="panel-heading compact">
+            <div>
+              <p class="eyebrow">Forecast</p>
+              <h2>Next turn</h2>
+            </div>
+          </div>
+          <dl class="forecast-list">
+            <div>
+              <dt>Harvest</dt>
+              <dd id="forecast-harvest">+8</dd>
+            </div>
+            <div>
+              <dt>Rations</dt>
+              <dd id="forecast-rations">−1</dd>
+            </div>
+            <div>
+              <dt>Raid threat</dt>
+              <dd id="forecast-threat">—</dd>
+            </div>
+            <div>
+              <dt>Projected food</dt>
+              <dd id="forecast-food">15</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="log-card">
+          <div class="panel-heading compact">
+            <div>
+              <p class="eyebrow">Chronicle</p>
+              <h2>Recent events</h2>
+            </div>
+          </div>
+          <ol id="log" class="log-list" aria-live="polite"></ol>
+        </article>
+      </section>
+
+      <section id="ending" class="ending hidden" aria-live="assertive">
+        <p class="eyebrow" id="ending-kicker"></p>
+        <h2 id="ending-title"></h2>
+        <p id="ending-copy"></p>
+        <button id="restart-button" class="primary-button" type="button">
+          Begin again
+        </button>
+      </section>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
