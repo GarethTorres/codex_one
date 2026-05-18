@@ -7,6 +7,10 @@ const initialState = {
   food: 8,
   farmers: 4,
   soldiers: 1,
+  coins: 0,
+  knights: 0,
+  doctors: 0,
+  princess: 0, // 0 or 1
   actionUsed: false,
   gameOver: false,
   won: false,
@@ -23,12 +27,20 @@ const elements = {
   food: document.querySelector("#food"),
   farmers: document.querySelector("#farmers"),
   soldiers: document.querySelector("#soldiers"),
+  coins: document.querySelector("#coins"),
+  knights: document.querySelector("#knights"),
+  doctors: document.querySelector("#doctors"),
+  princess: document.querySelector("#princess"),
   farmerDots: document.querySelector("#farmer-dots"),
   soldierDots: document.querySelector("#soldier-dots"),
   actionNote: document.querySelector("#action-note"),
   trainButton: document.querySelector("#train-button"),
   farmButton: document.querySelector("#farm-button"),
   advanceButton: document.querySelector("#advance-button"),
+  sellButton: document.querySelector("#sell-button"),
+  buyKnightButton: document.querySelector("#buy-knight-button"),
+  hireDoctorButton: document.querySelector("#hire-doctor-button"),
+  buyPrincessButton: document.querySelector("#buy-princess-button"),
   forecastHarvest: document.querySelector("#forecast-harvest"),
   forecastRations: document.querySelector("#forecast-rations"),
   forecastThreat: document.querySelector("#forecast-threat"),
@@ -54,11 +66,14 @@ function harvestForSeason() {
 }
 
 function rationCostForSeason() {
-  return state.soldiers * (isWinter() ? 2 : 1);
+  // Soldiers and knights consume rations; knights cost equivalent of 2 soldiers in defense but consume like soldiers.
+  const consumerCount = state.soldiers + state.knights;
+  return consumerCount * (isWinter() ? 2 : 1);
 }
 
 function raidThreatForSeason() {
-  return isWinter() ? state.year : 0;
+  // Princess reduces the threat by 1 (if present).
+  return isWinter() ? Math.max(0, state.year - state.princess) : 0;
 }
 
 function projectedFood() {
@@ -127,6 +142,10 @@ function render() {
   elements.food.textContent = state.food;
   elements.farmers.textContent = state.farmers;
   elements.soldiers.textContent = state.soldiers;
+  elements.coins.textContent = state.coins;
+  elements.knights.textContent = state.knights;
+  elements.doctors.textContent = state.doctors;
+  elements.princess.textContent = state.princess;
   elements.actionNote.textContent = state.actionUsed
     ? "Reassignment used this season"
     : "1 reassignment available";
@@ -143,6 +162,11 @@ function render() {
   elements.farmButton.disabled =
     controlsLocked || state.actionUsed || state.soldiers <= 0;
   elements.advanceButton.disabled = controlsLocked;
+
+  elements.sellButton.disabled = controlsLocked || state.food < 2;
+  elements.buyKnightButton.disabled = controlsLocked || state.coins < 5;
+  elements.hireDoctorButton.disabled = controlsLocked || state.coins < 3;
+  elements.buyPrincessButton.disabled = controlsLocked || state.coins < 10 || state.princess >= 1;
 }
 
 function addLog(entry) {
@@ -173,6 +197,41 @@ function returnToFarm() {
   render();
 }
 
+function sellGrain() {
+  if (state.gameOver || state.food < 2) return;
+  state.food -= 2;
+  state.coins += 1;
+  addLog(`Sold 2 grain for 1 coin. Coins: ${state.coins}.`);
+  render();
+}
+
+function buyKnight() {
+  const cost = 5;
+  if (state.gameOver || state.coins < cost) return;
+  state.coins -= cost;
+  state.knights += 1;
+  addLog(`A knight takes the oath. Knights: ${state.knights}.`);
+  render();
+}
+
+function hireDoctor() {
+  const cost = 3;
+  if (state.gameOver || state.coins < cost) return;
+  state.coins -= cost;
+  state.doctors += 1;
+  addLog(`A doctor arrives to tend the people. Doctors: ${state.doctors}.`);
+  render();
+}
+
+function buyPrincess() {
+  const cost = 10;
+  if (state.gameOver || state.coins < cost || state.princess >= 1) return;
+  state.coins -= cost;
+  state.princess = 1;
+  addLog(`The princess arrives; her presence comforts the realm.`);
+  render();
+}
+
 function resolveSeason() {
   const season = currentSeason();
   const harvest = harvestForSeason();
@@ -188,7 +247,7 @@ function resolveSeason() {
   }
 
   if (rations > 0) {
-    addLog(`The soldiers consume ${rations} food.`);
+    addLog(`The soldiers and knights consume ${rations} food.`);
   }
 
   if (state.food < 0) {
@@ -204,15 +263,28 @@ function resolveSeason() {
 
 function resolveWinterRaid() {
   const threat = raidThreatForSeason();
+  const defense = state.soldiers + state.knights * 2;
 
-  if (state.soldiers >= threat) {
-    addLog(`Winter raid repelled. ${state.soldiers} soldiers hold the line.`);
+  if (defense >= threat) {
+    const reward = Math.floor(threat / 2);
+    if (reward > 0) {
+      state.coins += reward;
+      addLog(`Winter raid repelled. ${state.soldiers} soldiers and ${state.knights} knights hold the line. Earned ${reward} coins.`);
+    } else {
+      addLog(`Winter raid repelled. ${state.soldiers} soldiers and ${state.knights} knights hold the line.`);
+    }
     return;
   }
 
-  const deficit = threat - state.soldiers;
-  const lostFarmers = Math.min(deficit, state.farmers);
+  const deficit = threat - defense;
+  let lostFarmers = Math.min(deficit, state.farmers);
+  const savedByDoctors = Math.min(state.doctors, lostFarmers);
+  lostFarmers -= savedByDoctors;
   const stolenFood = Math.min(state.food, deficit * 2);
+
+  if (savedByDoctors > 0) {
+    addLog(`${savedByDoctors} doctor${savedByDoctors === 1 ? "" : "s"} saved ${savedByDoctors} farmer${savedByDoctors === 1 ? "" : "s"}.`);
+  }
 
   state.farmers -= lostFarmers;
   state.food -= stolenFood;
@@ -269,6 +341,10 @@ function restartGame() {
 elements.trainButton.addEventListener("click", trainSoldier);
 elements.farmButton.addEventListener("click", returnToFarm);
 elements.advanceButton.addEventListener("click", advanceSeason);
+elements.sellButton.addEventListener("click", sellGrain);
+elements.buyKnightButton.addEventListener("click", buyKnight);
+elements.hireDoctorButton.addEventListener("click", hireDoctor);
+elements.buyPrincessButton.addEventListener("click", buyPrincess);
 elements.restartButton.addEventListener("click", restartGame);
 
 window.addEventListener("keydown", (event) => {
@@ -285,6 +361,10 @@ window.addEventListener("keydown", (event) => {
 
   if (event.key.toLowerCase() === "f") {
     returnToFarm();
+  }
+
+  if (event.key.toLowerCase() === "s") {
+    sellGrain();
   }
 
   if (event.key === " " || event.key === "Enter") {
